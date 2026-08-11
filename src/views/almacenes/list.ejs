@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+
+<h1>Almacenes</h1>
+<a class="btn" href="/almacenes/nuevo">+ Nuevo</a>
+
+<table>
+  <thead><tr><th>ID</th><th>Descripción</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+    <% almacenes.forEach(a => { %>
+    <tr>
+      <td><%= a.id %></td>
+      <td><%= a.descripcion %></td>
+      <td><%= a.estado %></td>
+      <td>
+        <a href="/almacenes/<%= a.id %>/editar">Editar</a>
+        <form action="/almacenes/<%= a.id %>?_method=DELETE" method="POST" style="display:inline"
+              onsubmit="return confirm('¿Eliminar almacén?')">
+          <button type="submit" class="link-btn">Eliminar</button>
+        </form>
+      </td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<%- include('../partials/footer') %>

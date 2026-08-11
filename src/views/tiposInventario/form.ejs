@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+
+<h1><%= tipo ? 'Editar' : 'Nuevo' %> Tipo de Inventario</h1>
+
+<form method="POST" action="<%= tipo ? `/tipos-inventario/${tipo.id}?_method=PUT` : '/tipos-inventario' %>">
+  <label>Descripción
+    <input type="text" name="descripcion" value="<%= tipo ? tipo.descripcion : '' %>" required>
+  </label>
+  <label>Cuenta Contable
+    <input type="text" name="cuenta_contable" value="<%= tipo ? tipo.cuenta_contable : '' %>" required>
+  </label>
+  <label>Estado
+    <select name="estado">
+      <option value="ACTIVO" <%= tipo && tipo.estado==='ACTIVO' ? 'selected' : '' %>>ACTIVO</option>
+      <option value="INACTIVO" <%= tipo && tipo.estado==='INACTIVO' ? 'selected' : '' %>>INACTIVO</option>
+    </select>
+  </label>
+  <button type="submit" class="btn">Guardar</button>
+  <a href="/tipos-inventario">Cancelar</a>
+</form>
+
+<%- include('../partials/footer') %>

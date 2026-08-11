@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+
+<h1><%= almacen ? 'Editar' : 'Nuevo' %> Almacén</h1>
+
+<form method="POST" action="<%= almacen ? `/almacenes/${almacen.id}?_method=PUT` : '/almacenes' %>">
+  <label>Descripción
+    <input type="text" name="descripcion" value="<%= almacen ? almacen.descripcion : '' %>" required>
+  </label>
+  <label>Estado
+    <select name="estado">
+      <option value="ACTIVO" <%= almacen && almacen.estado==='ACTIVO' ? 'selected' : '' %>>ACTIVO</option>
+      <option value="INACTIVO" <%= almacen && almacen.estado==='INACTIVO' ? 'selected' : '' %>>INACTIVO</option>
+    </select>
+  </label>
+  <button type="submit" class="btn">Guardar</button>
+  <a href="/almacenes">Cancelar</a>
+</form>
+
+<%- include('../partials/footer') %>

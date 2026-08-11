@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+
+<h1>Transacciones</h1>
+<a class="btn" href="/transacciones/nuevo">+ Registrar Entrada / Ajuste</a>
+
+<form method="GET" action="/transacciones" class="filtro">
+  <label>Artículo
+    <select name="articulo_id">
+      <option value="">Todos</option>
+      <% articulos.forEach(a => { %>
+        <option value="<%= a.id %>" <%= String(filtro.articulo_id)===String(a.id) ? 'selected' : '' %>>
+          <%= a.descripcion %>
+        </option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Tipo
+    <select name="tipo_transaccion">
+      <option value="">Todos</option>
+      <% ['ENTRADA','SALIDA','TRASLADO','AJUSTE'].forEach(tt => { %>
+        <option value="<%= tt %>" <%= filtro.tipo_transaccion===tt ? 'selected' : '' %>><%= tt %></option>
+      <% }) %>
+    </select>
+  </label>
+  <button type="submit" class="btn">Filtrar</button>
+</form>
+
+<table>
+  <thead>
+    <tr><th>ID</th><th>Fecha</th><th>Tipo</th><th>Artículo</th><th>Cantidad</th><th>Monto</th><th>Origen</th><th>Asiento</th></tr>
+  </thead>
+  <tbody>
+    <% transacciones.forEach(t => { %>
+    <tr>
+      <td><%= t.id %></td>
+      <td><%= new Date(t.fecha).toLocaleString() %></td>
+      <td><%= t.tipo_transaccion %></td>
+      <td><%= t.articulo_descripcion %></td>
+      <td><%= t.cantidad %></td>
+      <td><%= t.monto %></td>
+      <td>
+        <span class="badge <%= t.origen === 'TRIGGER_FACTURACION' ? 'badge-auto' : 'badge-manual' %>">
+          <%= t.origen === 'TRIGGER_FACTURACION' ? 'Trigger (Factura)' : 'Manual' %>
+        </span>
+      </td>
+      <td>
+        <% if (t.id_asiento) { %>
+          <span class="badge badge-auto">#<%= t.id_asiento %></span>
+        <% } else { %>
+          <span class="badge badge-manual">Pendiente</span>
+        <% } %>
+      </td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<%- include('../partials/footer') %>

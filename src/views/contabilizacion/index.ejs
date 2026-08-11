@@ -1,0 +1,96 @@
+<%- include('../partials/header') %>
+
+<h1>Contabilizar Inventario</h1>
+
+<% if (exito) { %>
+  <p class="hint" style="background:#d7f0e8;color:#0a6847;"><%= exito %></p>
+<% } %>
+<% if (error) { %>
+  <p class="hint" style="background:#fbe2e2;color:#b00020;"><%= error %></p>
+<% } %>
+<% if (errorWS) { %>
+  <p class="hint" style="background:#fbe2e2;color:#b00020;">
+    No se pudo consultar el WS de Contabilidad: <%= errorWS %>
+  </p>
+<% } %>
+
+<h3>Transacciones pendientes por contabilizar</h3>
+
+<% if (!pendientes.length) { %>
+  <p class="hint">No hay transacciones pendientes. Todo el inventario ya fue contabilizado.</p>
+<% } else { %>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Fecha</th><th>Tipo</th><th>Artículo</th><th>Cantidad</th><th>Monto</th></tr>
+    </thead>
+    <tbody>
+      <% pendientes.forEach(t => { %>
+      <tr>
+        <td><%= t.id %></td>
+        <td><%= new Date(t.fecha).toLocaleString() %></td>
+        <td><%= t.tipo_transaccion %></td>
+        <td><%= t.articulo_descripcion %></td>
+        <td><%= t.cantidad %></td>
+        <td><%= t.monto %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="5" style="text-align:right;"><strong>Monto total del asiento</strong></td>
+        <td><strong><%= totalMonto.toFixed(2) %></strong></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <% if (!errorWS) { %>
+  <h3>Datos del asiento</h3>
+  <form method="POST" action="/contabilizacion">
+    <input type="hidden" name="ids" value="<%= pendientes.map(t => t.id).join(',') %>">
+
+    <label>Descripción
+      <input type="text" name="descripcion" value="<%= descripcionSugerida %>" required>
+    </label>
+
+    <label>Auxiliar
+      <select name="auxiliarId">
+        <% if (auxiliares.length) { %>
+          <% auxiliares.forEach(aux => { %>
+            <option value="<%= aux.id %>" <%= aux.id === auxiliarIdDefault ? 'selected' : '' %>>
+              <%= aux.nombre %><% if (aux.descripcion) { %> &mdash; <%= aux.descripcion %><% } %>
+            </option>
+          <% }) %>
+        <% } else { %>
+          <option value="<%= auxiliarIdDefault %>" selected>Auxiliar <%= auxiliarIdDefault %> (Otros Auxiliares)</option>
+        <% } %>
+      </select>
+    </label>
+
+    <label>Cuenta Débito
+      <select name="cuentaDebitoId" required>
+        <option value="">Selecciona una cuenta</option>
+        <% cuentas.forEach(c => { %>
+          <option value="<%= c.id %>"><%= c.codigo %> &middot; <%= c.nombre %></option>
+        <% }) %>
+      </select>
+    </label>
+
+    <label>Cuenta Crédito
+      <select name="cuentaCreditoId" required>
+        <option value="">Selecciona una cuenta</option>
+        <% cuentas.forEach(c => { %>
+          <option value="<%= c.id %>"><%= c.codigo %> &middot; <%= c.nombre %></option>
+        <% }) %>
+      </select>
+    </label>
+
+    <label>Monto del asiento
+      <input type="text" value="<%= totalMonto.toFixed(2) %>" disabled>
+    </label>
+
+    <button type="submit" class="btn">Contabilizar</button>
+  </form>
+  <% } %>
+<% } %>
+
+<%- include('../partials/footer') %>

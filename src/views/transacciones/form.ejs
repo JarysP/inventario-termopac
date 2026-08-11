@@ -1,0 +1,69 @@
+<%- include('../partials/header') %>
+
+<h1>Registrar Transacción</h1>
+
+<form method="POST" action="/transacciones" id="form-transaccion">
+  <label>Tipo
+    <select name="tipo_transaccion" id="tipo_transaccion" required>
+      <option value="ENTRADA">ENTRADA</option>
+      <option value="SALIDA">SALIDA</option>
+      <option value="TRASLADO">TRASLADO</option>
+    </select>
+  </label>
+
+  <label>Artículo
+    <select name="articulo_id" id="articulo_id" required>
+      <option value="">Selecciona un artículo</option>
+      <% articulos.forEach(a => { %>
+        <option value="<%= a.id %>" data-costo="<%= a.costo_unitario %>"><%= a.descripcion %></option>
+      <% }) %>
+    </select>
+  </label>
+
+  <label>Cantidad
+    <input type="number" step="0.01" min="0.01" name="cantidad" id="cantidad" placeholder="0.00" required autofocus>
+  </label>
+
+  <button type="submit" class="btn">Guardar</button>
+  <a href="/transacciones">Cancelar</a>
+</form>
+
+<script>
+  const cantidadInput = document.getElementById('cantidad');
+  const articuloSelect = document.getElementById('articulo_id');
+  const montoPreview = document.getElementById('monto_preview');
+
+  function costoDelArticulo() {
+    const opt = articuloSelect.options[articuloSelect.selectedIndex];
+    if (!opt) return 0;
+    const costoAttr = opt.getAttribute('data-costo');
+    return parseFloat(costoAttr) || 0;
+  }
+
+  function actualizarMonto() {
+    const cantidad = parseFloat(cantidadInput.value) || 0;
+    const costo = costoDelArticulo();
+    const monto = Math.abs(cantidad) * costo;
+    montoPreview.value = monto.toFixed(2);
+  }
+
+  // 🚀 ACTUALIZACIÓN EN TIEMPO REAL AL ESCRIBIR (tecla por tecla)
+  ['input', 'keyup', 'change'].forEach(evento => {
+    cantidadInput.addEventListener(evento, actualizarMonto);
+  });
+
+  // Actualizar también al cambiar el artículo seleccionado
+  articuloSelect.addEventListener('change', actualizarMonto);
+
+  // Evitar envío prematuro al presionar Enter si se presiona por costumbre
+  cantidadInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      actualizarMonto();
+    }
+  });
+
+  // Ejecución inicial por si ya hay valores seleccionados
+  actualizarMonto();
+</script>
+
+<%- include('../partials/footer') %>

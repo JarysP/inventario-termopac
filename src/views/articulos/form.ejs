@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+
+<h1><%= articulo ? 'Editar' : 'Nuevo' %> Artículo</h1>
+
+<form method="POST" action="<%= articulo ? `/articulos/${articulo.id}?_method=PUT` : '/articulos' %>" id="form-articulo">
+  <label>Descripción
+    <input type="text" name="descripcion" value="<%= articulo ? articulo.descripcion : '' %>" placeholder="Descripción del artículo" required>
+  </label>
+
+  <label>Existencia
+    <input type="number" step="0.01" min="0.01" name="existencia" value="<%= articulo ? articulo.existencia : '' %>" placeholder="0.00" required>
+  </label>
+
+  <label>Tipo de Inventario
+    <select name="tipo_inventario_id" required>
+      <option value="">Selecciona un tipo</option>
+      <% tipos.forEach(t => { %>
+        <option value="<%= t.id %>" <%= articulo && articulo.tipo_inventario_id===t.id ? 'selected' : '' %>>
+          <%= t.descripcion %>
+        </option>
+      <% }) %>
+    </select>
+  </label>
+
+  <label>Costo Unitario
+    <input type="number" step="0.01" min="0.01" name="costo_unitario" value="<%= articulo ? articulo.costo_unitario : '' %>" placeholder="0.00" required>
+  </label>
+
+  <label>Estado
+    <select name="estado">
+      <option value="ACTIVO" <%= articulo && articulo.estado==='ACTIVO' ? 'selected' : '' %>>ACTIVO</option>
+      <option value="INACTIVO" <%= articulo && articulo.estado==='INACTIVO' ? 'selected' : '' %>>INACTIVO</option>
+    </select>
+  </label>
+
+  <button type="submit" class="btn">Guardar</button>
+  <a href="/articulos">Cancelar</a>
+</form>
+
+<script>
+  document.getElementById('form-articulo').addEventListener('submit', (e) => {
+    const existencia = parseFloat(document.querySelector('input[name="existencia"]').value) || 0;
+    const costo = parseFloat(document.querySelector('input[name="costo_unitario"]').value) || 0;
+
+    if (existencia <= 0) {
+      e.preventDefault();
+      alert('La existencia debe ser un valor mayor a cero.');
+      return;
+    }
+
+    if (costo <= 0) {
+      e.preventDefault();
+      alert('El costo unitario debe ser un valor mayor a cero.');
+      return;
+    }
+  });
+</script>
+
+<%- include('../partials/footer') %>
